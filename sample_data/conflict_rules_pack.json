@@ -1,0 +1,112 @@
+{
+  "rules": [
+    {
+      "rule_id": "RULE-BAN-001",
+      "tier": "BANNED_ALIAS_BLOCK",
+      "priority": 100,
+      "match_term": "关木通",
+      "match_method": "",
+      "action": "BLOCK",
+      "target_canonical": "",
+      "target_method": "",
+      "revision_scope": "ALL",
+      "reason": "国家级马兜铃酸禁用指令优先于一切地方俗名映射"
+    },
+    {
+      "rule_id": "RULE-REG-010",
+      "tier": "REGIONAL_ALIAS_MAP",
+      "priority": 90,
+      "match_term": "关木通",
+      "match_method": "",
+      "action": "REWRITE",
+      "target_canonical": "川木通",
+      "target_method": "生",
+      "revision_scope": "ALL",
+      "reason": "历史地方俗名兼容映射（应被禁用拦截规则覆盖）"
+    },
+    {
+      "rule_id": "RULE-TOX-002",
+      "tier": "TOXIC_PROCESSING_REQUIRED",
+      "priority": 95,
+      "match_term": "附子",
+      "match_method": "生",
+      "action": "REQUIRE_PROCESSING",
+      "target_canonical": "附子",
+      "target_method": "制",
+      "revision_scope": "CP-2020-R1",
+      "reason": "生附子具乌头碱剧毒，须强制转为合规炮制品（制附子/黑顺片）"
+    },
+    {
+      "rule_id": "RULE-REV-005",
+      "tier": "REVISION_OVERRIDE_MAP",
+      "priority": 80,
+      "match_term": "北芪",
+      "match_method": "蜜炙",
+      "action": "REWRITE",
+      "target_canonical": "黄芪",
+      "target_method": "蜜炙",
+      "revision_scope": "ALL",
+      "reason": "明确工艺的蜜炙北芪按炮制规格精确归并至蜜炙黄芪"
+    },
+    {
+      "rule_id": "RULE-REG-006",
+      "tier": "REGIONAL_ALIAS_MAP",
+      "priority": 80,
+      "match_term": "北芪",
+      "match_method": "",
+      "action": "REWRITE",
+      "target_canonical": "黄芪",
+      "target_method": "生",
+      "revision_scope": "ALL",
+      "reason": "通用俗名北芪默认映射生黄芪（特异度低于带工艺规则）"
+    },
+    {
+      "rule_id": "RULE-REG-020",
+      "tier": "REGIONAL_ALIAS_MAP",
+      "priority": 75,
+      "match_term": "于术",
+      "match_method": "",
+      "action": "REWRITE",
+      "target_canonical": "白术",
+      "target_method": "麸炒",
+      "revision_scope": "ALL",
+      "reason": "浙江地区俗名于术按默认炮制规格归并至麸炒白术"
+    },
+    {
+      "rule_id": "RULE-REV-025",
+      "tier": "REVISION_OVERRIDE_MAP",
+      "priority": 85,
+      "match_term": "粉防己",
+      "match_method": "",
+      "action": "REWRITE",
+      "target_canonical": "防己",
+      "target_method": "生",
+      "revision_scope": "ALL",
+      "reason": "药典正名防己以粉防己为合法基原"
+    },
+    {
+      "rule_id": "RULE-BAN-008",
+      "tier": "BANNED_ALIAS_BLOCK",
+      "priority": 100,
+      "match_term": "木通",
+      "match_method": "",
+      "action": "BLOCK",
+      "target_canonical": "",
+      "target_method": "",
+      "revision_scope": "CP-2025-R2",
+      "reason": "2025版禁止笼统开具木通以阻断马兜铃酸混淆风险"
+    },
+    {
+      "rule_id": "RULE-REG-009",
+      "tier": "REGIONAL_ALIAS_MAP",
+      "priority": 60,
+      "match_term": "木通",
+      "match_method": "",
+      "action": "REWRITE",
+      "target_canonical": "川木通",
+      "target_method": "生",
+      "revision_scope": "ALL",
+      "reason": "旧版默认将木通解析为川木通（2025版生效后被禁用规则覆盖）"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "revision_id": "CP-2020-R1",
+  "entries": [
+    {
+      "herb_code": "CP001",
+      "canonical_name": "黄芪",
+      "latin_name": "Astragali Radix",
+      "plant_part": "root",
+      "default_method": "生",
+      "allowed_methods": ["生", "蜜炙", "炒", "酒炙"],
+      "min_grams": 9.0,
+      "max_grams": 30.0,
+      "toxic_raw": false,
+      "aliases": ["北芪", "绵芪", "黄耆", "棉黄芪", "炙北芪", "箭芪"]
+    },
+    {
+      "herb_code": "CP002",
+      "canonical_name": "白术",
+      "latin_name": "Atractylodis Macrocephalae Rhizoma",
+      "plant_part": "rhizome",
+      "default_method": "麸炒",
+      "allowed_methods": ["生", "炒", "麸炒", "炭"],
+      "min_grams": 6.0,
+      "max_grams": 12.0,
+      "toxic_raw": false,
+      "aliases": ["于术", "冬术", "浙术", "白朮", "於术", "天生术"]
+    },
+    {
+      "herb_code": "CP003",
+      "canonical_name": "当归",
+      "latin_name": "Angelicae Sinensis Radix",
+      "plant_part": "root",
+      "default_method": "生",
+      "allowed_methods": ["生", "酒炙", "炒", "炭"],
+      "min_grams": 6.0,
+      "max_grams": 12.0,
+      "toxic_raw": false,
+      "aliases": ["全当归", "秦归", "云归", "岷归", "西当归", "當歸"]
+    },
+    {
+      "herb_code": "CP004",
+      "canonical_name": "甘草",
+      "latin_name": "Glycyrrhizae Radix et Rhizoma",
+      "plant_part": "root",
+      "default_method": "生",
+      "allowed_methods": ["生", "蜜炙", "炒"],
+      "min_grams": 2.0,
+      "max_grams": 10.0,
+      "toxic_raw": false,
+      "aliases": ["国老", "粉草", "甜草", "甜根子", "生草", "炙草"]
+    },
+    {
+      "herb_code": "CP005",
+      "canonical_name": "柴胡",
+      "latin_name": "Bupleuri Radix",
+      "plant_part": "root",
+      "default_method": "生",
+      "allowed_methods": ["生", "醋炙", "酒炙"],
+      "min_grams": 3.0,
+      "max_grams": 10.0,
+      "toxic_raw": false,
+      "aliases": ["北柴胡", "竹叶柴胡", "茈胡", "南柴胡", "软柴胡"]
+    },
+    {
+      "herb_code": "CP006",
+      "canonical_name": "龙骨",
+      "latin_name": "Fossilia Ossis Mastodi",
+      "plant_part": "mineral",
+      "default_method": "生",
+      "allowed_methods": ["生", "煅"],
+      "min_grams": 15.0,
+      "max_grams": 30.0,
+      "toxic_raw": false,
+      "aliases": ["五花龙骨", "花龙骨", "龍骨", "土龙骨"]
+    },
+    {
+      "herb_code": "CP007",
+      "canonical_name": "牡蛎",
+      "latin_name": "Ostreae Concha",
+      "plant_part": "shell",
+      "default_method": "生",
+      "allowed_methods": ["生", "煅"],
+      "min_grams": 9.0,
+      "max_grams": 30.0,
+      "toxic_raw": false,
+      "aliases": ["左牡蛎", "海蛎子壳", "牡蠣", "蛎壳"]
+    },
+    {
+      "herb_code": "CP008",
+      "canonical_name": "川木通",
+      "latin_name": "Clematidis Armandii Caulis",
+      "plant_part": "whole_herb",
+      "default_method": "生",
+      "allowed_methods": ["生"],
+      "min_grams": 3.0,
+      "max_grams": 6.0,
+      "toxic_raw": false,
+      "aliases": ["小木通", "准木通", "淮木通"]
+    },
+    {
+      "herb_code": "CP009",
+      "canonical_name": "防己",
+      "latin_name": "Stephaniae Tetrandrae Radix",
+      "plant_part": "root",
+      "default_method": "生",
+      "allowed_methods": ["生", "酒炙"],
+      "min_grams": 4.5,
+      "max_grams": 9.0,
+      "toxic_raw": false,
+      "aliases": ["粉防己", "汉防己", "石蟾蜍", "防已"]
+    },
+    {
+      "herb_code": "CP010",
+      "canonical_name": "附子",
+      "latin_name": "Aconiti Lateralis Radix Praeparata",
+      "plant_part": "toxic_root",
+      "default_method": "制",
+      "allowed_methods": ["制"],
+      "min_grams": 3.0,
+      "max_grams": 15.0,
+      "toxic_raw": true,
+      "aliases": ["熟附片", "黑顺片", "白附片", "淡附片", "炮附子"]
+    },
+    {
+      "herb_code": "CP011",
+      "canonical_name": "黄柏",
+      "latin_name": "Phellodendri Chinensis Cortex",
+      "plant_part": "bark",
+      "default_method": "生",
+      "allowed_methods": ["生", "盐炙", "酒炙", "炭"],
+      "min_grams": 3.0,
+      "max_grams": 12.0,
+      "toxic_raw": false,
+      "aliases": ["川黄柏", "黄檗", "黄蘗", "川柏"]
+    },
+    {
+      "herb_code": "CP012",
+      "canonical_name": "薄荷",
+      "latin_name": "Menthae Haplocalycis Herba",
+      "plant_part": "leaf",
+      "default_method": "生",
+      "allowed_methods": ["生"],
+      "min_grams": 3.0,
+      "max_grams": 6.0,
+      "toxic_raw": false,
+      "aliases": ["苏薄荷", "野薄荷", "番荷菜", "薄荷叶"]
+    },
+    {
+      "herb_code": "CP013",
+      "canonical_name": "金银花",
+      "latin_name": "Lonicerae Japonicae Flos",
+      "plant_part": "flower",
+      "default_method": "生",
+      "allowed_methods": ["生", "炒", "炭"],
+      "min_grams": 6.0,
+      "max_grams": 15.0,
+      "toxic_raw": false,
+      "aliases": ["双花", "忍冬花", "二花", "银花", "銀花"]
+    },
+    {
+      "herb_code": "CP014",
+      "canonical_name": "地黄",
+      "latin_name": "Rehmanniae Radix",
+      "plant_part": "root",
+      "default_method": "生",
+      "allowed_methods": ["生", "制", "酒炙", "炭"],
+      "min_grams": 10.0,
+      "max_grams": 15.0,
+      "toxic_raw": false,
+      "aliases": ["生地黄", "干地黄", "熟地黄", "生地", "熟地", "大熟地"]
+    }
+  ],
+  "banned_aliases": [
+    {
+      "alias": "关木通",
+      "reason": "含马兜铃酸肾毒性成分，药典已取消药用标准，严禁作为木通调剂",
+      "risk_level": "CRITICAL",
+      "notice_id": "NMPA-2003-121",
+      "suggested_canonical": "川木通",
+      "introduced_in_revision": "CP-2020-R1"
+    },
+    {
+      "alias": "广防己",
+      "reason": "含马兜铃酸，易与粉防己混淆，禁止临床饮片调剂",
+      "risk_level": "CRITICAL",
+      "notice_id": "NMPA-2004-379",
+      "suggested_canonical": "防己",
+      "introduced_in_revision": "CP-2020-R1"
+    },
+    {
+      "alias": "青木香",
+      "reason": "含马兜铃酸，禁止替代土木香或木香调剂",
+      "risk_level": "CRITICAL",
+      "notice_id": "NMPA-2004-379",
+      "suggested_canonical": "木香",
+      "introduced_in_revision": "CP-2020-R1"
+    }
+  ],
+  "sample_prescriptions": [
+    "蜜炙北芪 15g",
+    "麩炒白朮 12g（先煎）",
+    "酒炒當歸 10g",
+    "煅五花龍骨 20g（先煎）",
+    "醋炙北柴胡 6g",
+    "盐炙川黄檗 9g",
+    "苏薄荷 6g（后下）",
+    "双花 12g",
+    "黑顺片 9g（先煎）"
+  ]
+}

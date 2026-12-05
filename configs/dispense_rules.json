@@ -1,0 +1,107 @@
+{
+  "service_name": "herb-term-search",
+  "beam_search": {
+    "beam_width": 6,
+    "max_steps": 5,
+    "length_penalty_alpha": 0.7,
+    "min_candidate_score": -12.0,
+    "softmax_temperature": 1.0
+  },
+  "routing_thresholds": {
+    "min_confidence": 0.35,
+    "low_confidence_margin": 0.08,
+    "max_returned_candidates": 5
+  },
+  "dosage_units_to_grams": {
+    "g": 1.0,
+    "克": 1.0,
+    "公克": 1.0,
+    "mg": 0.001,
+    "毫克": 0.001,
+    "kg": 1000.0,
+    "公斤": 1000.0,
+    "钱": 3.125,
+    "两": 31.25,
+    "分": 0.3125
+  },
+  "processing_methods": [
+    {
+      "code": "RAW",
+      "label": "生",
+      "aliases": ["生", "生用", "净制", "净"],
+      "allowed_parts": ["root", "rhizome", "bark", "flower", "leaf", "fruit", "seed", "mineral", "shell", "resin", "whole_herb"],
+      "weight_bonus": 0.25
+    },
+    {
+      "code": "STIR_FRY",
+      "label": "炒",
+      "aliases": ["炒", "清炒", "炒制"],
+      "allowed_parts": ["root", "rhizome", "seed", "fruit", "bark"],
+      "weight_bonus": 0.45
+    },
+    {
+      "code": "BRAN_FRY",
+      "label": "麸炒",
+      "aliases": ["麸炒", "麩炒", "麦麸炒"],
+      "allowed_parts": ["root", "rhizome", "fruit"],
+      "weight_bonus": 0.65
+    },
+    {
+      "code": "HONEY_ROAST",
+      "label": "蜜炙",
+      "aliases": ["蜜炙", "炙", "蜜炒", "炙用"],
+      "allowed_parts": ["root", "rhizome", "bark", "leaf"],
+      "weight_bonus": 0.7
+    },
+    {
+      "code": "WINE_ROAST",
+      "label": "酒炙",
+      "aliases": ["酒炙", "酒炒", "酒制", "酒洗"],
+      "allowed_parts": ["root", "rhizome", "bark", "fruit"],
+      "weight_bonus": 0.68
+    },
+    {
+      "code": "VINEGAR_ROAST",
+      "label": "醋炙",
+      "aliases": ["醋炙", "醋炒", "醋制"],
+      "allowed_parts": ["root", "rhizome", "resin", "shell"],
+      "weight_bonus": 0.66
+    },
+    {
+      "code": "SALT_ROAST",
+      "label": "盐炙",
+      "aliases": ["盐炙", "盐炒", "盐制", "鹽炙"],
+      "allowed_parts": ["root", "rhizome", "bark", "seed"],
+      "weight_bonus": 0.64
+    },
+    {
+      "code": "CALCINED",
+      "label": "煅",
+      "aliases": ["煅", "煅制", "煆", "明煅"],
+      "allowed_parts": ["mineral", "shell"],
+      "weight_bonus": 0.72
+    },
+    {
+      "code": "STEAM_PREPARED",
+      "label": "制",
+      "aliases": ["制", "蒸制", "熟", "炮制", "黑豆蒸"],
+      "allowed_parts": ["root", "rhizome", "toxic_root"],
+      "weight_bonus": 0.75
+    },
+    {
+      "code": "CHARRED",
+      "label": "炭",
+      "aliases": ["炭", "炒炭", "焦", "炒焦"],
+      "allowed_parts": ["root", "rhizome", "flower", "fruit", "bark"],
+      "weight_bonus": 0.52
+    }
+  ],
+  "decocting_markers": ["先煎", "后下", "包煎", "另煎", "烊化", "冲服", "打碎", "研末", "捣碎"],
+  "severity_tiers": {
+    "BANNED_ALIAS_BLOCK": 400,
+    "TOXIC_PROCESSING_REQUIRED": 300,
+    "REVISION_OVERRIDE_MAP": 200,
+    "REGIONAL_ALIAS_MAP": 100,
+    "DEFAULT_FALLBACK": 10
+  }
+}

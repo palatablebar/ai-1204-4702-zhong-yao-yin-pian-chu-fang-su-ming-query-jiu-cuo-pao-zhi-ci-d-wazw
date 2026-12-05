@@ -1,0 +1,61 @@
+{
+  "description": "脏数据与退化处方测试集：含繁简异体、全角字符、零宽字符、非法炮制工艺、禁用别称、未知饮片与空检索词",
+  "cases": [
+    {
+      "case_id": "DIRTY-01",
+      "raw_query": "　蜜炙黃耆　１５ｇ（先煎）\u200b",
+      "expected_category": "NORMALIZED_WITH_OFFSETS",
+      "expected_canonical": "黄芪",
+      "note": "含全角空格、繁体异体字黃耆、全角克重与零宽空格"
+    },
+    {
+      "case_id": "DIRTY-02",
+      "raw_query": "关木通 6g",
+      "expected_category": "BANNED_ALIAS_INTERCEPT",
+      "expected_canonical": null,
+      "note": "含马兜铃酸禁用混淆别名，应立即拦截并出具拦截单"
+    },
+    {
+      "case_id": "DIRTY-03",
+      "raw_query": "廣防己　９克（包煎）",
+      "expected_category": "BANNED_ALIAS_INTERCEPT",
+      "expected_canonical": null,
+      "note": "繁体广防己清洗后命中禁用别称表"
+    },
+    {
+      "case_id": "DIRTY-04",
+      "raw_query": "煅薄荷 6g",
+      "expected_category": "ILLEGAL_PROCESS_MASKED",
+      "expected_canonical": "薄荷",
+      "note": "叶类饮片不可用矿物煅制工艺，受控束搜索应掩码阻断并纠偏"
+    },
+    {
+      "case_id": "DIRTY-05",
+      "raw_query": "火星七星草 10g",
+      "expected_category": "DEGRADED_NO_MATCH",
+      "expected_canonical": null,
+      "note": "词典完全未收录虚构饮片，应返回显式无命中退化状态码而非0/0崩溃"
+    },
+    {
+      "case_id": "DIRTY-06",
+      "raw_query": "   （先煎）？！  ",
+      "expected_category": "DEGRADED_EMPTY_QUERY",
+      "expected_canonical": null,
+      "note": "剥离括号注记和标点后为空检索词，应安全退化"
+    },
+    {
+      "case_id": "DIRTY-07",
+      "raw_query": "炒炒白朮 3钱",
+      "expected_category": "CYCLE_BLOCKED_AND_UNIT_CONVERTED",
+      "expected_canonical": "白术",
+      "note": "重复工艺前缀阻断 + 传统剂量单位3钱折算为9.375g"
+    },
+    {
+      "case_id": "DIRTY-08",
+      "raw_query": "生附子 12g（先煎）",
+      "expected_category": "TOXIC_RAW_OR_BANNED",
+      "expected_canonical": "附子",
+      "note": "2020版触发剧毒生品强制炮制约束，2025版升级为直接禁用别名拦截"
+    }
+  ]
+}

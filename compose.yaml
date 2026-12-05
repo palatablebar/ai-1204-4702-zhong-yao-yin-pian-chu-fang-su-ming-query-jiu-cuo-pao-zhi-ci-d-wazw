@@ -1,0 +1,19 @@
+services:
+  herb-term-search:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18202:8000"
+    environment:
+      HERB_DB_PATH: /app/data/pharmacopoeia.sqlite3
+      HERB_CONFIG_PATH: /app/configs/dispense_rules.json
+      HERB_SAMPLE_DIR: /app/sample_data
+      HERB_HOST: "0.0.0.0"
+      HERB_PORT: "8000"
+    volumes:
+      - herb_term_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  herb_term_data:

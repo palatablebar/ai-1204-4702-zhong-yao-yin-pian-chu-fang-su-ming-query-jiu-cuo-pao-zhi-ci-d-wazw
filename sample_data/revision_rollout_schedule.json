@@ -1,0 +1,83 @@
+{
+  "revisions": [
+    {
+      "revision_id": "CP-2020-R1",
+      "title": "2020版饮片炮制规范常规版",
+      "effective_from": "2020-12-30T00:00:00Z",
+      "effective_to": "2025-07-01T00:00:00Z",
+      "status": "ACTIVE",
+      "summary": "执行2020版饮片标准与常规地方俗名映射表",
+      "new_banned_aliases": []
+    },
+    {
+      "revision_id": "CP-2025-R2",
+      "title": "2025版饮片炮制规范升级版",
+      "effective_from": "2025-07-01T00:00:00Z",
+      "effective_to": "2028-01-01T00:00:00Z",
+      "status": "SCHEDULED",
+      "summary": "启用2025版炮制词典，新增马兜铃科及剧毒生品混淆别称拦截名单",
+      "new_banned_aliases": [
+        {
+          "alias": "木通",
+          "reason": "2025版要求处方严禁单写笼统俗名“木通”，须明确开具川木通或通草以防混用关木通",
+          "risk_level": "HIGH",
+          "notice_id": "CP2025-NOTICE-018",
+          "suggested_canonical": "川木通",
+          "introduced_in_revision": "CP-2025-R2"
+        },
+        {
+          "alias": "生附子",
+          "reason": "2025版严禁门诊普通处方直接检索调剂生附子，须使用合规炮制品黑顺片/白附片",
+          "risk_level": "CRITICAL",
+          "notice_id": "CP2025-NOTICE-027",
+          "suggested_canonical": "附子",
+          "introduced_in_revision": "CP-2025-R2"
+        },
+        {
+          "alias": "洋金花",
+          "reason": "2025版列入强毒性混淆拦截别名，防止与普通花类饮片混淆",
+          "risk_level": "CRITICAL",
+          "notice_id": "CP2025-NOTICE-033",
+          "suggested_canonical": "",
+          "introduced_in_revision": "CP-2025-R2"
+        }
+      ]
+    },
+    {
+      "revision_id": "CP-2025-HOTFIX-CONFLICT",
+      "title": "冲突测试草案（与CP-2025-R2时间窗重叠）",
+      "effective_from": "2025-06-15T00:00:00Z",
+      "effective_to": "2025-08-01T00:00:00Z",
+      "status": "DRAFT",
+      "summary": "用于验证半开时间窗重叠冲突检测的草案版本",
+      "new_banned_aliases": []
+    }
+  ],
+  "rollout_checkpoints": [
+    {
+      "label": "pre_switch_last_second",
+      "timestamp": "2025-06-30T23:59:59Z",
+      "expected_revision": "CP-2020-R1"
+    },
+    {
+      "label": "exact_switch_boundary",
+      "timestamp": "2025-07-01T00:00:00Z",
+      "expected_revision": "CP-2025-R2"
+    },
+    {
+      "label": "post_switch_routine",
+      "timestamp": "2025-09-15T10:30:00Z",
+      "expected_revision": "CP-2025-R2"
+    }
+  ],
+  "reconciliation_probe_queries": [
+    "木通 6g",
+    "生附子 9g（先煎）",
+    "关木通 6g",
+    "蜜炙黃耆 15g",
+    "麩炒白朮 12g",
+    "广防己 6g",
+    "洋金花 3g",
+    "苏薄荷 6g（后下）"
+  ]
+}
