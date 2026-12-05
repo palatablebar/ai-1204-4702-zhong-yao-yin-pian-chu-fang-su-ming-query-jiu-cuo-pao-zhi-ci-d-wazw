@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Iterable
 
+from herb_term_search.core.revision_version import introduced_revision_applies
 from herb_term_search.materia_dict.contracts import (
     AliasEquivalenceClass,
     BannedAliasNotice,
@@ -92,13 +93,12 @@ class DeterministicAliasUnionFind:
 
 
 def revision_applies_to(introduced_in_revision: str, active_revision: str) -> bool:
-    """判断禁用别名在指定词典版本下是否已生效。"""
-    if not introduced_in_revision or introduced_in_revision == "ALL":
-        return True
-    if introduced_in_revision == active_revision:
-        return True
-    # 按版本年代号顺序判断继承生效（如 CP-2020-R1 发布的禁用规则在 CP-2025-R2 持续有效）
-    return introduced_in_revision <= active_revision
+    """判断禁用别名在指定词典版本下是否已生效。
+
+    使用语义版号比较（数字段按数值），避免字符串字典序把 ``CP-2025-R10``
+    误判为早于 ``CP-2025-R2``（TRAP：R10 早于 R2）。
+    """
+    return introduced_revision_applies(introduced_in_revision, active_revision)
 
 
 class LexiconSearchIndex:

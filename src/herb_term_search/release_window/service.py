@@ -15,6 +15,8 @@ from herb_term_search.release_window.contracts import (
 )
 from herb_term_search.release_window.window_scheduler import (
     HalfOpenWindowScheduler,
+    format_iso_utc,
+    intervals_overlap,
     validate_half_open_window,
 )
 
@@ -155,6 +157,44 @@ class ReleaseWindowService:
 
     def check_overlaps(self, include_drafts: bool = False) -> list[RevisionOverlapConflict]:
         return self._scheduler.detect_overlaps(self.list_revisions(), include_drafts=include_drafts)
+
+    def get_revision_window(self, revision_id: str) -> RevisionWindow | None:
+        """按版号取回已注册的时间窗；未注册返回 ``None``。"""
+        for window in self.list_revisions():
+            if window.revision_id == revision_id:
+                return window
+        return None
+
+    def find_window_overlap(
+        self,
+        revision_a: str,
+        revision_b: str,
+        conflict_code: str = "OVERLAP_CONFLICT",
+    ) -> RevisionOverlapConflict | None:
+        """裁决两个已注册版本的半开时间窗是否重叠；重叠时返回结构化冲突，否则返回 ``None``。
+
+        相邻半开区间（如 ``[..., T)`` 与 ``[T, ...)``）在边界 T 精确相接，
+        不算重叠（TRAP-25）。任一版本未注册时返回 ``None``（由调用方按未知版本处理）。
+        """
+        windows = {w.revision_id: w for w in self.list_revisions()}
+        window_a = windows.get(revision_a)
+        window_b = windows.get(revision_b)
+        if window_a is None or window_b is None:
+            return None
+        start_a, end_a = validate_half_open_window(window_a)
+        start_b, end_b = validate_half_open_window(window_b)
+        overlapped, overlap_start, overlap_end = intervals_overlap(
+            start_a, end_a, start_b, end_b
+        )
+        if not overlapped or overlap_start is None:
+            return None
+        return RevisionOverlapConflict(
+            revision_a=revision_a,
+            revision_b=revision_b,
+            overlap_start=format_iso_utc(overlap_start),
+            overlap_end=format_iso_utc(overlap_end) if overlap_end is not None else None,
+            conflict_code=conflict_code,
+        )
 
     def resolve_for_timestamp(
         self,

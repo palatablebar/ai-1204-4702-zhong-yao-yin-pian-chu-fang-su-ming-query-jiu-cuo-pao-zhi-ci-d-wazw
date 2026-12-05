@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Iterable
 
+from herb_term_search.core.revision_version import revision_sort_key
 from herb_term_search.release_window.contracts import (
     RevisionOverlapConflict,
     RevisionWindow,
@@ -87,7 +88,10 @@ class HalfOpenWindowScheduler:
             if include_drafts or w.status not in {"DRAFT", "RETIRED", "CANCELLED"}
         ]
         parsed: list[tuple[RevisionWindow, datetime, datetime | None]] = []
-        for win in sorted(candidates, key=lambda item: (item.effective_from, item.revision_id)):
+        for win in sorted(
+            candidates,
+            key=lambda item: (parse_iso_utc(item.effective_from), revision_sort_key(item.revision_id)),
+        ):
             s_dt, e_dt = validate_half_open_window(win)
             parsed.append((win, s_dt, e_dt))
 
@@ -122,7 +126,10 @@ class HalfOpenWindowScheduler:
             if include_drafts or w.status not in {"DRAFT", "RETIRED", "CANCELLED"}
         ]
         matched: list[RevisionWindow] = []
-        for win in sorted(eligible, key=lambda item: (item.effective_from, item.revision_id)):
+        for win in sorted(
+            eligible,
+            key=lambda item: (parse_iso_utc(item.effective_from), revision_sort_key(item.revision_id)),
+        ):
             s_dt, e_dt = validate_half_open_window(win)
             if timestamp_in_half_open(query_dt, s_dt, e_dt):
                 matched.append(win)
@@ -146,8 +153,15 @@ class HalfOpenWindowScheduler:
             )
 
         conflicts = tuple(self.detect_overlaps(matched, include_drafts=True))
-        # 发生重叠冲突时，确定性选择最新生效起始时间且版本号字典序更大的版本，同时标出 OVERLAP_CONFLICT
-        matched.sort(key=lambda item: (parse_iso_utc(item.effective_from), item.revision_id), reverse=True)
+        # 发生重叠冲突时，确定性选择最新生效起始时间、且语义版号更新的版本（R10 晚于 R2），
+        # 同时标出 OVERLAP_CONFLICT。
+        matched.sort(
+            key=lambda item: (
+                parse_iso_utc(item.effective_from),
+                revision_sort_key(item.revision_id),
+            ),
+            reverse=True,
+        )
         return WindowResolution(
             query_timestamp=format_iso_utc(query_dt),
             resolved_revision_id=matched[0].revision_id,

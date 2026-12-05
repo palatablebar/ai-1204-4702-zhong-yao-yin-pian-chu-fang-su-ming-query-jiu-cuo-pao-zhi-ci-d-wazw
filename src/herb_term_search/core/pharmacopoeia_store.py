@@ -121,12 +121,50 @@ CREATE TABLE IF NOT EXISTS dispense_audits (
     state_fingerprint TEXT NOT NULL,
     conflict_count INTEGER NOT NULL DEFAULT 0,
     cache_status TEXT NOT NULL DEFAULT 'CACHE_MISS',
+    document_status TEXT NOT NULL DEFAULT 'AUDITED',
+    rejudge_state TEXT NOT NULL DEFAULT 'ORIGINAL',
+    current_verdict_json TEXT,
     payload_json TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_dispense_audits_rev
     ON dispense_audits(revision_id, intercepted_flag);
+
+-- 注：单据状态索引在列迁移完成后创建（见 _init_db），以兼容旧库 ALTER 补列。
+
+-- 审方存证：回放归因、状态流转、旧单改判与换版闸门的不可变证据流水（只追加）。
+CREATE TABLE IF NOT EXISTS audit_evidence (
+    evidence_id TEXT PRIMARY KEY,
+    ticket_id TEXT NOT NULL DEFAULT '',
+    evidence_type TEXT NOT NULL,
+    revision_id TEXT NOT NULL DEFAULT '',
+    candidate_revision_id TEXT NOT NULL DEFAULT '',
+    attribution_status TEXT NOT NULL DEFAULT '',
+    policy_decision TEXT NOT NULL DEFAULT '',
+    from_route_status TEXT NOT NULL DEFAULT '',
+    to_route_status TEXT NOT NULL DEFAULT '',
+    from_canonical TEXT NOT NULL DEFAULT '',
+    to_canonical TEXT NOT NULL DEFAULT '',
+    reason_code TEXT NOT NULL DEFAULT '',
+    reason_message TEXT NOT NULL DEFAULT '',
+    generation_seq INTEGER NOT NULL DEFAULT 0,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_evidence_ticket
+    ON audit_evidence(ticket_id, evidence_type);
+
+CREATE INDEX IF NOT EXISTS idx_audit_evidence_type
+    ON audit_evidence(evidence_type, created_at);
 """
+
+# 旧版本数据库的增量列迁移（CREATE TABLE IF NOT EXISTS 不会为已存在的表补列）。
+_DISPENSE_AUDIT_EXTRA_COLUMNS: tuple[tuple[str, str], ...] = (
+    ("document_status", "TEXT NOT NULL DEFAULT 'AUDITED'"),
+    ("rejudge_state", "TEXT NOT NULL DEFAULT 'ORIGINAL'"),
+    ("current_verdict_json", "TEXT"),
+)
 
 
 class PharmacopoeiaStore:
@@ -162,6 +200,11 @@ class PharmacopoeiaStore:
     def _init_db(self) -> None:
         with self.transaction() as conn:
             conn.executescript(SCHEMA_SQL)
+            self._migrate_dispense_audit_columns(conn)
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_dispense_audits_doc_status "
+                "ON dispense_audits(document_status)"
+            )
             existing = conn.execute(
                 "SELECT meta_value FROM state_meta WHERE meta_key = 'generation_seq'"
             ).fetchone()
@@ -177,6 +220,18 @@ class PharmacopoeiaStore:
                 conn.execute(
                     "INSERT OR REPLACE INTO state_meta(meta_key, meta_value) VALUES (?, ?)",
                     ("state_fingerprint", "init-gen-1"),
+                )
+
+    def _migrate_dispense_audit_columns(self, conn: sqlite3.Connection) -> None:
+        """为旧库的 dispense_audits 补充单据状态/改判列（幂等）。"""
+        present = {
+            str(row["name"])
+            for row in conn.execute("PRAGMA table_info(dispense_audits)").fetchall()
+        }
+        for column, declaration in _DISPENSE_AUDIT_EXTRA_COLUMNS:
+            if column not in present:
+                conn.execute(
+                    f"ALTER TABLE dispense_audits ADD COLUMN {column} {declaration}"
                 )
 
     def get_journal_mode(self) -> str:

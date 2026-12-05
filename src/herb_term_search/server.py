@@ -17,11 +17,17 @@ API_ROUTES: tuple[dict[str, str], ...] = (
     {"method": "GET", "path": "/healthz", "summary": "服务健康检查与 SQLite WAL 状态"},
     {"method": "GET", "path": "/routes", "summary": "列出全部可用 HTTP 路由"},
     {"method": "GET", "path": "/api/revisions", "summary": "查看炮制词典版本时间窗与重叠冲突"},
-    {"method": "POST", "path": "/api/revisions/activate", "summary": "切换激活词典版本并自动失效陈旧缓存"},
+    {"method": "POST", "path": "/api/revisions/activate", "summary": "纯激活指针切换版本（只改激活版本，窗口重叠不阻断）并自动失效陈旧缓存"},
+    {"method": "POST", "path": "/api/revisions/replay", "summary": "回放历史审方单并做版本归因（历史审方参与回放）"},
+    {"method": "POST", "path": "/api/revisions/promote", "summary": "带窗口重叠/回放归因护栏的换版，失败保留上一版并返回阻断原因"},
     {"method": "POST", "path": "/api/query", "summary": "处方俗名清洗、束搜索归一、规则裁决并落库审计单"},
     {"method": "POST", "path": "/api/banned-aliases", "summary": "新增或更新禁用混淆别名通告并传播缓存失效"},
     {"method": "GET", "path": "/api/audits", "summary": "查询改写审计记录与禁用别名拦截单"},
+    {"method": "GET", "path": "/api/audits/evidence", "summary": "查询回放归因/改判/状态流转/换版闸门审方存证"},
     {"method": "POST", "path": "/api/audits/reconcile", "summary": "执行双版本换版影响对账"},
+    {"method": "POST", "path": "/api/audits/replay", "summary": "回放历史审方单并做版本归因（/api/revisions/replay 的审计域别名）"},
+    {"method": "POST", "path": "/api/audits/rejudge", "summary": "规则更新后按单据状态裁决重判旧单，改判与归因写入审方存证"},
+    {"method": "POST", "path": "/api/audits/status", "summary": "流转审计单单据状态（待调剂/调剂中/已完成/拦截/人工复核）"},
 )
 
 
@@ -111,6 +117,52 @@ def dispatch_request(
             )
             return _json_response(HTTPStatus.OK, {"activation": report.to_dict()})
 
+        if verb == "POST" and path in {"/api/revisions/replay", "/api/audits/replay"}:
+            body = _parse_json_body(body_bytes)
+            ticket_ids = body.get("ticket_ids") or body.get("ticket_id")
+            if isinstance(ticket_ids, str):
+                ticket_ids = [ticket_ids]
+            report = runtime.audit.replay_historical_tickets(
+                ticket_ids=[str(x) for x in ticket_ids] if isinstance(ticket_ids, list) else None,
+                target_revision=str(body["target_revision"]) if body.get("target_revision") else None,
+                limit=int(body.get("limit", 500)),
+            )
+            return _json_response(HTTPStatus.OK, {"replay": report.to_dict()})
+
+        if verb == "POST" and path in {
+            "/api/revisions/promote",
+            "/api/revisions/switch-with-replay",
+            "/api/revisions/guarded-activate",
+        }:
+            body = _parse_json_body(body_bytes)
+            candidate = body.get("revision_id") or body.get("candidate_revision") or body.get("candidate")
+            if not candidate:
+                return _json_response(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "Missing field: revision_id (candidate revision)"},
+                )
+            ticket_ids = body.get("ticket_ids") or body.get("ticket_id")
+            if isinstance(ticket_ids, str):
+                ticket_ids = [ticket_ids]
+            replay_queries = body.get("replay_queries") or body.get("queries")
+            gate = runtime.audit.guarded_activate_revision(
+                str(candidate),
+                ticket_ids=[str(x) for x in ticket_ids] if isinstance(ticket_ids, list) else None,
+                replay_queries=[str(q) for q in replay_queries] if isinstance(replay_queries, list) else None,
+                limit=int(body.get("limit", 500)),
+            )
+            status_code = HTTPStatus.OK if gate.accepted else HTTPStatus.CONFLICT
+            return _json_response(
+                status_code,
+                {
+                    "ok": gate.accepted,
+                    "accepted": gate.accepted,
+                    "blocked": not gate.accepted,
+                    "gate": gate.to_dict(),
+                    "blocking_reasons": [r.to_dict() for r in gate.blocking_reasons],
+                },
+            )
+
         if verb == "POST" and path == "/api/query":
             body = _parse_json_body(body_bytes)
             raw_query = body.get("query")
@@ -187,6 +239,48 @@ def dispatch_request(
                 probe_queries=[str(q) for q in queries],
             )
             return _json_response(HTTPStatus.OK, {"reconciliation": report.to_dict()})
+
+        if verb == "GET" and path == "/api/audits/evidence":
+            ticket_id = query_params.get("ticket_id", [None])[0]
+            evidence_type = query_params.get("evidence_type", [None])[0]
+            limit = int(query_params.get("limit", ["100"])[0])
+            records = runtime.audit.list_evidence(
+                ticket_id=ticket_id,
+                evidence_type=evidence_type,
+                limit=limit,
+            )
+            return _json_response(
+                HTTPStatus.OK,
+                {"evidence": [record.to_dict() for record in records], "count": len(records)},
+            )
+
+        if verb == "POST" and path == "/api/audits/rejudge":
+            body = _parse_json_body(body_bytes)
+            ticket_ids = body.get("ticket_ids") or body.get("ticket_id")
+            if isinstance(ticket_ids, str):
+                ticket_ids = [ticket_ids]
+            report = runtime.audit.rejudge_historical_tickets(
+                target_revision=str(body["target_revision"]) if body.get("target_revision") else None,
+                ticket_ids=[str(x) for x in ticket_ids] if isinstance(ticket_ids, list) else None,
+                limit=int(body.get("limit", 500)),
+            )
+            return _json_response(HTTPStatus.OK, {"rejudge": report.to_dict()})
+
+        if verb == "POST" and path in {"/api/audits/status", "/api/audits/update-status"}:
+            body = _parse_json_body(body_bytes)
+            ticket_id = body.get("ticket_id")
+            document_status = body.get("document_status") or body.get("status")
+            if not ticket_id or not document_status:
+                return _json_response(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "Fields 'ticket_id' and 'document_status' are required"},
+                )
+            ticket = runtime.audit.set_ticket_document_status(
+                str(ticket_id),
+                str(document_status),
+                note=str(body.get("note", "")),
+            )
+            return _json_response(HTTPStatus.OK, {"ticket": ticket.to_dict()})
 
         return _json_response(HTTPStatus.NOT_FOUND, {"error": f"Route not found: {verb} {path}"})
     except KeyError as exc:

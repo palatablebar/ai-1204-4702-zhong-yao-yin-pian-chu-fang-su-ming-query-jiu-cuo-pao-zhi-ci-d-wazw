@@ -7,6 +7,8 @@ from typing import Sequence
 
 from herb_term_search.core.pharmacopoeia_store import utc_now_iso
 from herb_term_search.dispense_audit.contracts import (
+    DOC_STATUS_AUDITED,
+    DOC_STATUS_INTERCEPTED,
     BannedAliasInterceptOrder,
     DispenseAuditTicket,
     RevisionImpactDelta,
@@ -23,6 +25,7 @@ class DispenseAuditLedger:
         decision: RouteDecision,
         sequence_nonce: int,
         created_at: str | None = None,
+        document_status: str | None = None,
     ) -> DispenseAuditTicket:
         ts = created_at or utc_now_iso()
         seed = f"{ts}|{sequence_nonce}|{decision.raw_query}|{decision.state_fingerprint}"
@@ -48,6 +51,9 @@ class DispenseAuditLedger:
                 suggested_alternative=decision.suggested_alternative,
             )
 
+        if document_status is None:
+            document_status = DOC_STATUS_INTERCEPTED if decision.intercepted else DOC_STATUS_AUDITED
+
         return DispenseAuditTicket(
             ticket_id=ticket_id,
             created_at=ts,
@@ -65,6 +71,7 @@ class DispenseAuditLedger:
             conflict_count=decision.conflict_count,
             cache_status=decision.cache_status,
             intercept_order=intercept_order,
+            document_status=document_status,
         )
 
     def classify_delta(

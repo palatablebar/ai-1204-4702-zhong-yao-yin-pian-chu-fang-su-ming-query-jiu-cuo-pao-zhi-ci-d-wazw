@@ -41,7 +41,25 @@ PYTHONPATH=src python3 -m herb_term_search.cli switch-version --at 2025-07-01T00
 
 # 查询禁用别名拦截单与跨版本对账
 PYTHONPATH=src python3 -m herb_term_search.cli audit --intercepted-only --reconcile CP-2020-R1 CP-2025-R2
+
+# 历史审方回放与版本归因（历史审方单全部参与回放，结果入审方存证）
+PYTHONPATH=src python3 -m herb_term_search.cli replay
+
+# 规则更新后按单据状态重判旧单（已进调剂/已完成/有拦截单保留原判）
+PYTHONPATH=src python3 -m herb_term_search.cli rejudge
+
+# 带护栏换版：候选与现行窗口重叠或回放无法归因时失败并保留上一版
+PYTHONPATH=src python3 -m herb_term_search.cli promote --revision CP-2025-R2
 ```
+
+### 2.1 换版回放、状态驱动改判与护栏切换
+
+- **纯换版入口** `POST /api/revisions/activate`（CLI `switch-version`）只移动激活版本指针并传播世代/缓存失效；时间窗重叠是被检出并上报的数据冲突，不阻断显式激活。
+- **语义版号**：`CP-2025-R10` 按数字段晚于 `CP-2025-R2`（`core/revision_version.py`），禁用别名继承与重叠裁决均不再使用字符串比较。
+- **回放归因** `POST /api/revisions/replay`（`/api/audits/replay`，CLI `replay`）：回放 `dispense_audits` 历史单，优先归因到落库时实际生效版本，其次按单据时间做半开窗裁决；无法归因的单据显式标记 `UNATTRIBUTABLE`。
+- **状态驱动改判** `POST /api/audits/rejudge`（CLI `rejudge`）：`AUDITED/PENDING_DISPENSE` 单据结论变化才应用改判（原始审计行不可变，新结论挂 `current_verdict`）；`IN_DISPENSING/DISPENSED/INTERCEPTED` 由单据状态裁决保留原判；`MANUAL_REVIEW` 仅出建议。状态流转用 `POST /api/audits/status`。
+- **护栏换版** `POST /api/revisions/promote`（CLI `promote`）：候选窗与现行窗重叠、或回放存在不可归因单据时返回 `409` 与 `blocking_reasons`，激活版本保持上一版；通过后才激活。
+- **审方存证** `GET /api/audits/evidence`：回放归因、改判、状态流转与闸门结果全部追加写入 `audit_evidence`。下游查询/召回/打分始终跟随当前 `active_revision_id` 的生效快照。
 
 ### 3. 启动 HTTP API 服务
 

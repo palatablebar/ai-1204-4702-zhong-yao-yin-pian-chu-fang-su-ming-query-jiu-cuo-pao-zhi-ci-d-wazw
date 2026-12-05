@@ -17,6 +17,7 @@ from herb_term_search.dosage_parser.service import DosageParserService
 from herb_term_search.fallback_router.service import FallbackRouterService
 from herb_term_search.materia_dict.service import MateriaDictService
 from herb_term_search.release_window.service import ReleaseWindowService
+from herb_term_search.revision_replay import RevisionReplayService
 from herb_term_search.script_cleaner.service import ScriptCleanerService
 
 
@@ -30,6 +31,7 @@ class EngineRuntime:
     conflict_resolver: ConflictResolverService
     router: FallbackRouterService
     audit: DispenseAuditService
+    replay: RevisionReplayService
     sample_dir: Path
     config_path: Path
 
@@ -98,6 +100,7 @@ def build_runtime(
         router=router,
         release_window=release_window,
     )
+    replay_service = RevisionReplayService(audit)
 
     runtime = EngineRuntime(
         store=store,
@@ -108,6 +111,7 @@ def build_runtime(
         conflict_resolver=conflict_resolver,
         router=router,
         audit=audit,
+        replay=replay_service,
         sample_dir=resolved_samples,
         config_path=resolved_config,
     )
@@ -291,6 +295,50 @@ def run_audit_command(
     return out
 
 
+def run_replay_command(
+    runtime: EngineRuntime,
+    target_revision: str | None = None,
+    ticket_ids: list[str] | None = None,
+    limit: int = 500,
+) -> dict[str, Any]:
+    report = runtime.replay.replay_history(
+        ticket_ids=ticket_ids or None,
+        target_revision=target_revision,
+        limit=limit,
+    )
+    return {"command": "replay", "replay": report.to_dict()}
+
+
+def run_rejudge_command(
+    runtime: EngineRuntime,
+    target_revision: str | None = None,
+    ticket_ids: list[str] | None = None,
+    limit: int = 500,
+) -> dict[str, Any]:
+    report = runtime.replay.rejudge_old_tickets(
+        target_revision=target_revision,
+        ticket_ids=ticket_ids or None,
+        limit=limit,
+    )
+    return {"command": "rejudge", "rejudge": report.to_dict()}
+
+
+def run_promote_command(
+    runtime: EngineRuntime,
+    revision_id: str,
+    ticket_ids: list[str] | None = None,
+    queries: list[str] | None = None,
+    limit: int = 500,
+) -> dict[str, Any]:
+    gate = runtime.replay.switch_with_replay(
+        revision_id,
+        ticket_ids=ticket_ids or None,
+        replay_queries=queries or None,
+        limit=limit,
+    )
+    return {"command": "promote", "gate": gate.to_dict()}
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="herb-term-search",
@@ -314,6 +362,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
     au.add_argument("--limit", type=int, default=20, help="返回最近审计单数量")
     au.add_argument("--intercepted-only", action="store_true", help="仅返回禁用别名拦截单")
     au.add_argument("--reconcile", nargs=2, metavar=("FROM_REV", "TO_REV"), default=None)
+
+    rp = subparsers.add_parser("replay", help="回放历史审方单并做版本归因（历史审方参与回放）")
+    rp.add_argument("--target", default=None, help="候选版本号；缺省按各单实际生效版本回放")
+    rp.add_argument("--ticket", action="append", default=None, help="限定 ticket_id，可重复")
+    rp.add_argument("--limit", type=int, default=500, help="最多回放单据数")
+
+    rj = subparsers.add_parser("rejudge", help="规则更新后按单据状态重判历史旧单并写审方存证")
+    rj.add_argument("--target", default=None, help="重判使用的目标版本，缺省为当前激活版本")
+    rj.add_argument("--ticket", action="append", default=None, help="限定 ticket_id，可重复")
+    rj.add_argument("--limit", type=int, default=500, help="最多重判单据数")
+
+    pm = subparsers.add_parser("promote", help="带窗口重叠/回放归因护栏的候选版本换版")
+    pm.add_argument("--revision", required=True, help="候选词典版本号")
+    pm.add_argument("--ticket", action="append", default=None, help="纳入回放归因的 ticket_id，可重复")
+    pm.add_argument("--query", action="append", default=None, help="候选版本探针处方，可重复")
+    pm.add_argument("--limit", type=int, default=500, help="最多回放单据数")
     return parser
 
 
@@ -340,6 +404,28 @@ def main(argv: list[str] | None = None) -> int:
             limit=args.limit,
             intercepted_only=args.intercepted_only,
             reconcile_pair=args.reconcile,
+        )
+    elif args.subcommand == "replay":
+        output = run_replay_command(
+            runtime,
+            target_revision=args.target,
+            ticket_ids=args.ticket,
+            limit=args.limit,
+        )
+    elif args.subcommand == "rejudge":
+        output = run_rejudge_command(
+            runtime,
+            target_revision=args.target,
+            ticket_ids=args.ticket,
+            limit=args.limit,
+        )
+    elif args.subcommand == "promote":
+        output = run_promote_command(
+            runtime,
+            revision_id=args.revision,
+            ticket_ids=args.ticket,
+            queries=args.query,
+            limit=args.limit,
         )
     else:
         parser.error(f"Unknown command: {args.subcommand}")
